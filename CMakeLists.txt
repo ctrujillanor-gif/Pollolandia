@@ -49,3 +49,11 @@ if(BUILD_TESTING)
     add_test(NAME S0A_Core COMMAND Pollolandia_SimTest)
     add_test(NAME S0A_Headless COMMAND Pollolandia_Headless 18000)
 endif()
+
+# S0-B: native unit movement, deterministic core and regression tests.
+target_sources(pollo_sim PRIVATE src/units.cpp)
+if(BUILD_TESTING)
+    add_executable(Pollolandia_UnitsTest tests/units_test.cpp)
+    target_link_libraries(Pollolandia_UnitsTest PRIVATE pollo_sim)
+    add_test(NAME S0B_Units COMMAND Pollolandia_UnitsTest)
+endif()
