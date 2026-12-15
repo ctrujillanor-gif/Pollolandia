@@ -25,3 +25,27 @@ if(WIN32)
             $<TARGET_FILE_DIR:Pollolandia_SDL_Test>
         VERBATIM)
 endif()
+
+# S0-A: independent simulation core, native viewport and headless test.
+add_library(pollo_sim STATIC src/sim.cpp)
+target_include_directories(pollo_sim PUBLIC src)
+target_compile_features(pollo_sim PUBLIC cxx_std_20)
+set_target_properties(pollo_sim PROPERTIES CXX_EXTENSIONS OFF)
+add_executable(Pollolandia_S0 src/s0_main.cpp)
+target_link_libraries(Pollolandia_S0 PRIVATE pollo_sim SDL3::SDL3)
+add_executable(Pollolandia_Headless src/headless.cpp)
+target_link_libraries(Pollolandia_Headless PRIVATE pollo_sim)
+if(WIN32)
+    target_link_libraries(Pollolandia_S0 PRIVATE psapi)
+    add_custom_command(TARGET Pollolandia_S0 POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_FILE:SDL3::SDL3-shared> $<TARGET_FILE_DIR:Pollolandia_S0>
+        VERBATIM)
+endif()
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(Pollolandia_SimTest tests/sim_test.cpp)
+    target_link_libraries(Pollolandia_SimTest PRIVATE pollo_sim)
+    add_test(NAME S0A_Core COMMAND Pollolandia_SimTest)
+    add_test(NAME S0A_Headless COMMAND Pollolandia_Headless 18000)
+endif()

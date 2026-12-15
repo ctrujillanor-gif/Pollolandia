@@ -8,3 +8,5 @@
 *.obj
 *.exe
 *.dll
+/Pollolandia_S0_*.zip
+/Pollolandia_S0A_*.patch
